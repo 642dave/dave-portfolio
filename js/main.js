@@ -221,7 +221,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             if (typeof gtag === "function") {
                 gtag("event", "conversion", {
-                    send_to: "AW-1859395331/7919061961"
+                    send_to: "AW-18593935331/AeKDCMmXjcAdEOPfo6JF"
                 });
             }
 
