@@ -1,3 +1,5 @@
+const pageRenderedAt = Date.now();
+
 document.addEventListener("DOMContentLoaded", () => {
   // Mobile navigation
   const navToggle = document.querySelector(".nav-toggle");
@@ -88,6 +90,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!toggleButton || !reviewForm) return;
 
+    // Open the review form when clicking the navigation link
+const reviewNavLink = document.querySelector('.navbar a[href="#reviews"]');
+
+if (reviewNavLink) {
+    reviewNavLink.addEventListener("click", (event) => {
+        event.preventDefault();
+
+        if (reviewForm.hidden) {
+            toggleButton.click();
+        } else {
+            reviewForm.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+    });
+}
+
     toggleButton.addEventListener("click", () => {
         const isHidden = reviewForm.hidden;
 
@@ -122,7 +142,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const formData = new FormData(reviewForm);
-            formData.set("_ts", String(Date.now()));
+            formData.set("_ts", String(pageRenderedAt));
 
             const response = await fetch(reviewForm.action, {
                 method: "POST",
@@ -170,6 +190,61 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!inquiryForm) return;
 
+    // Show a preview of the selected reference image
+    const referenceImageInput = document.getElementById("reference-image");
+    const referencePreview = document.getElementById("reference-preview");
+
+    let previewObjectUrl = null;
+
+    if (referenceImageInput && referencePreview) {
+        referenceImageInput.addEventListener("change", () => {
+            referencePreview.replaceChildren();
+
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = null;
+            }
+
+            const file = referenceImageInput.files[0];
+
+            if (!file) {
+                referencePreview.hidden = true;
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                referencePreview.hidden = true;
+                return;
+            }
+
+            previewObjectUrl = URL.createObjectURL(file);
+
+            const image = document.createElement("img");
+            image.src = previewObjectUrl;
+            image.alt = "Náhled vybrané fotografie";
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Odstranit fotografii";
+            removeButton.className = "reference-preview-remove";
+
+            removeButton.addEventListener("click", () => {
+                referenceImageInput.value = "";
+                referencePreview.replaceChildren();
+                referencePreview.hidden = true;
+
+            if (previewObjectUrl) {
+                URL.revokeObjectURL(previewObjectUrl);
+                previewObjectUrl = null;
+            }
+        });
+
+            referencePreview.appendChild(image);
+            referencePreview.appendChild(removeButton);
+            referencePreview.hidden = false;
+            });
+        }
+   
     const submitButton = inquiryForm.querySelector("button[type='submit']");
 
     const confirmation = document.createElement("div");
@@ -185,6 +260,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!inquiryForm.reportValidity()) return;
 
+        const referenceImage = inquiryForm.querySelector("#reference-image");
+
+        if (referenceImage && referenceImage.files.length > 0) {
+            const file = referenceImage.files[0];
+            const maxSize = 4 * 1024 * 1024;
+
+            if (file.size > maxSize) {
+                confirmation.className = "inquiry-form-confirmation error";
+                confirmation.textContent =
+                    "Fotografie je příliš velká. Vyber prosím obrázek do 4 MB.";
+                confirmation.hidden = false;
+                referenceImage.focus();
+                return;
+            }
+        }
+
         const originalButtonText = submitButton.textContent;
 
         submitButton.disabled = true;
@@ -193,7 +284,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const formData = new FormData(inquiryForm);
-            formData.set("_ts", String(Date.now()));
+            formData.set("_ts", String(pageRenderedAt));
 
             const response = await fetch(inquiryForm.action, {
                 method: "POST",

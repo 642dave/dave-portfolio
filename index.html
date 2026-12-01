@@ -122,9 +122,9 @@
           <a href="#beneath-surface">Beneath.Surface</a>
           <a href="#commissions">Kresby na zakázku</a>
           <a href="#pricing">Ceník kreseb</a>
-          <a href="#inquiry">Nezávazná poptávka</a>
+          <a href="#inquiry">Objednat kresbu</a>
           <a href="#about">O mně</a>
-          <a href="#reviews">Zkušenosti ostatních</a>
+          <a href="#reviews">Napsat recenzi</a>
           <a href="#faq">Časté otázky</a>
           <a href="#contact">Kontakt</a>
       </nav>
@@ -380,7 +380,7 @@
               <p>
                   Uvedené ceny kreseb jsou konečné. Každou kresbu pečlivě
                   zabalím do ochranného obalu s ohledem na její bezpečnou
-                  přepravu. Zásilky odesílám prostřednictvím Zásilkovny.
+                  přepravu. Zásilky odesílám prostřednictvím Zásilkovny.<div class="form-group">
                   Cena dopravy se připočítává samostatně.
               </p>
 
@@ -397,18 +397,21 @@
 
       <!-- Commission inquiry form -->
       <section id="inquiry" class="contact-section">
-          <h2 class="section-title">Nezávazná poptávka</h2>
+          <h2 class="section-title">Objednat kresbu</h2>
 
           <p class="section-text">
-              Máš představu o kresbě, kterou bych pro tebe mohl vytvořit?
-              Napiš mi několik základních informací. Ozvu se ti osobně
-              a společně probereme možnosti.
-          </p>
+              <p>
+                  Máš představu o kresbě, kterou bys chtěl vytvořit?
+                  Napiš mi pár slov o svém přání. Pokud máš fotografii
+                  předlohy nebo inspiraci, můžeš ji přiložit k formuláři.
+                  Společně pak doladíme všechny detaily.
+              </p>
 
           <form
               class="review-form"
               action="https://formsubmit.app/f/qaf629q2uf"
-              method="POST">
+              method="POST"
+              enctype="multipart/form-data">
 
               <div class="form-group">
                   <label for="inquiry-name">Jméno</label>
@@ -460,11 +463,24 @@
                       required></textarea>
               </div>
 
+              <div class="form-group">
+                <label for="reference-image">Fotografie předlohy (nepovinné)</label>
+                <input
+                    type="file"
+                    id="reference-image"
+                    name="reference_image"
+                    accept="image/jpeg, image/png, image/webp">
+
+                    <div id="reference-preview" class="reference-preview" hidden></div>
+
+                <small>JPG, PNG nebo WebP. Maximální velikost 4 MB.</small>
+              </div>
+
               <button type="submit" class="cta-button">
-                  Odeslat nezávaznou poptávku
+                  Objednat kresbu
               </button>
 
-              <input type="hidden" name="_subject" value="Nová poptávka – Rocky Art">
+              <input type="hidden" name="_subject" value="Nová zpráva – Rocky Art">
 
               <input
                   type="text"
@@ -633,7 +649,7 @@
             Recenze se zveřejní až po mém schválení.
           </p>
 
-          <input type="hidden" name="_subject" value="Nová recenze Rocky Art">
+          <input type="hidden" name="_subject" value="Nová zpráva – Rocky Art">
           <input
             type="text"
             name="_gotcha"
