@@ -567,23 +567,39 @@
         <div class="reviews-list">
 
           <article class="review-card">
-            <div class="review-card-header">
-                <h3 class="review-card-name">Daniela</h3>
-                <div class="review-card-rating" aria-label="Hodnocení: 5 z 5">
-                    ★★★★★
-                </div>
-            </div>
+              <div class="review-card-content">
 
-            <p class="review-card-text">
-                Můžu jedině doporučit, komunikace s pánem vynikající,
-                rychlé doručení a kresba krásně s detaily vystihnutá.
-                Je vidět že si pán dává obrovský záležet s kresbami.
-                Kresbu si budu furt vychvalovat protože se nemůžu vynadívat.
-                Určitě sem neobjednala naposledy.
-            </p>
+                  <div class="review-card-info">
+                      <div class="review-card-header">
+                          <h3 class="review-card-name">Daniela</h3>
+                          <div class="review-card-rating" aria-label="Hodnocení: 5 z 5">
+                              ★★★★★
+                          </div>
+                      </div>
 
-            <span class="review-card-type">Kresba na zakázku</span>
-        </article>
+                      <p class="review-card-text">
+                          Můžu jedině doporučit, komunikace s pánem vynikající,
+                          rychlé doručení a kresba krásně s detaily vystihnutá.
+                          Je vidět že si pán dává obrovský záležet s kresbami.
+                          Kresbu si budu furt vychvalovat protože se nemůžu vynadívat.
+                          Určitě sem neobjednala naposledy.
+                      </p>
+
+                      <span class="review-card-type">Kresba na zakázku</span>
+                  </div>
+
+                  <div class="review-card-image-wrapper">
+                      <img
+                          src="images/recenze/daniela.jpg"
+                          alt="Daniela s portrétem Elvise Presley od Rocky Art"
+                          class="review-card-photo"
+                          tabindex="0"
+                          loading="lazy"
+                      >
+                  </div>
+
+              </div>
+          </article>
 
           <article class="review-card">
               <div class="review-card-header">
@@ -646,6 +662,7 @@
           class="review-form"
           action="https://formsubmit.app/f/qaf629q2uf"
           method="POST"
+          enctype="multipart/form-data"
           hidden>
           <div class="form-group">
             <label for="review-name">Jméno</label>
@@ -685,6 +702,30 @@
               rows="5"
               maxlength="2000"
               required></textarea>
+          </div>
+
+          <div class="form-group">
+              <label for="review-image">Fotografie k recenzi (nepovinné)</label>
+              <input
+                  type="file"
+                  id="review-image"
+                  name="review_image"
+                  accept="image/jpeg, image/png, image/webp">
+
+                  <div id="review-preview" class="reference-preview" hidden></div>
+
+              <small>JPG, PNG nebo WebP. Maximální velikost 4 MB.</small>
+          </div>
+
+          <div class="form-group review-consent-group">
+              <label for="review-image-permission">
+                  <input
+                      type="checkbox"
+                      id="review-image-permission"
+                      name="photo_permission"
+                      value="yes">
+                  Souhlasím se zveřejněním přiložené fotografie na webu Rocky Art.
+              </label>
           </div>
 
           <div class="form-group review-consent-group">

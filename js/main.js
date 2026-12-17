@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // Open artwork images in an accessible lightbox
-  document.querySelectorAll(".artwork-image").forEach((img) => {
+  document.querySelectorAll(".artwork-image, .review-card-photo").forEach((img) => {
     const openLightbox = () => {
       if (document.querySelector(".lightbox")) return;
 
@@ -89,6 +89,61 @@ document.addEventListener("DOMContentLoaded", () => {
     const reviewForm = document.getElementById("review-form");
 
     if (!toggleButton || !reviewForm) return;
+            // Preview of the selected review image
+    const reviewImageInput = document.getElementById("review-image");
+    const reviewPreview = document.getElementById("review-preview");
+
+    let reviewPreviewUrl = null;
+
+    if (reviewImageInput && reviewPreview) {
+        reviewImageInput.addEventListener("change", () => {
+            reviewPreview.replaceChildren();
+
+            if (reviewPreviewUrl) {
+                URL.revokeObjectURL(reviewPreviewUrl);
+                reviewPreviewUrl = null;
+            }
+
+            const file = reviewImageInput.files[0];
+
+            if (!file) {
+                reviewPreview.hidden = true;
+                return;
+            }
+
+            if (!file.type.startsWith("image/")) {
+                reviewImageInput.value = "";
+                reviewPreview.hidden = true;
+                return;
+            }
+
+            reviewPreviewUrl = URL.createObjectURL(file);
+
+            const image = document.createElement("img");
+            image.src = reviewPreviewUrl;
+            image.alt = "Náhled fotografie k recenzi";
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "Odstranit fotografii";
+            removeButton.className = "reference-preview-remove";
+
+            removeButton.addEventListener("click", () => {
+                reviewImageInput.value = "";
+                reviewPreview.replaceChildren();
+                reviewPreview.hidden = true;
+
+                if (reviewPreviewUrl) {
+                    URL.revokeObjectURL(reviewPreviewUrl);
+                    reviewPreviewUrl = null;
+                }
+            });
+
+            reviewPreview.appendChild(image);
+            reviewPreview.appendChild(removeButton);
+            reviewPreview.hidden = false;
+        });
+    }
 
     // Open the review form when clicking the navigation link
 const reviewNavLink = document.querySelector('.navbar a[href="#reviews"]');
@@ -135,6 +190,18 @@ if (reviewNavLink) {
         event.preventDefault();
 
         if (!reviewForm.reportValidity()) return;
+            const reviewImage = reviewForm.querySelector("#review-image");
+
+            if (reviewImage && reviewImage.files.length > 0) {
+                const file = reviewImage.files[0];
+                const maxSize = 4 * 1024 * 1024;
+
+                if (file.size > maxSize) {
+                    alert("Fotografie je příliš velká. Vyber prosím obrázek do 4 MB.");
+                    reviewImage.focus();
+                    return;
+                }
+            }
 
         const originalButtonText = submitButton.textContent;
         submitButton.disabled = true;
