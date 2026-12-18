@@ -247,6 +247,7 @@ if (reviewNavLink) {
         submitButton.textContent = "Odesílám…";
 
         try {
+            const reviewImage = reviewForm.querySelector("#review-image");
             const formData = new FormData(reviewForm);
 
             // Optimize the review photo before uploading
@@ -409,8 +410,7 @@ document.addEventListener("DOMContentLoaded", () => {
         confirmation.hidden = true;
 
         try {
-            const formData = new FormData(inquiryForm);
-            formData.set("_ts", String(pageRenderedAt));
+            const formData = new FormData(reviewForm);
 
             const response = await fetch(inquiryForm.action, {
                 method: "POST",
