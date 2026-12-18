@@ -146,22 +146,24 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Open the review form when clicking the navigation link
-const reviewNavLink = document.querySelector('.navbar a[href="#reviews"]');
+    const reviewNavLink = document.querySelector(
+        '.navbar a[href="#review-form-wrapper"]'
+    );
 
-if (reviewNavLink) {
-    reviewNavLink.addEventListener("click", (event) => {
-        event.preventDefault();
+    if (reviewNavLink) {
+        reviewNavLink.addEventListener("click", (event) => {
+            event.preventDefault();
 
-        if (reviewForm.hidden) {
-            toggleButton.click();
-        } else {
-            reviewForm.scrollIntoView({
-                behavior: "smooth",
-                block: "start"
-            });
-        }
-    });
-}
+            if (reviewForm.hidden) {
+                toggleButton.click();
+            } else {
+                document.getElementById("review-form-wrapper").scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+            }
+        });
+    }
 
     toggleButton.addEventListener("click", () => {
         const isHidden = reviewForm.hidden;

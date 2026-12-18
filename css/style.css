@@ -1055,6 +1055,20 @@ padding: 1.25rem;
     }
 }
 
+/* Customer review photo wrapper */
+.review-card-image-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    max-width: 100%;
+    justify-self: center;
+    padding: 0.5rem;
+    border: 1px solid rgba(198, 168, 120, 0.25);
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.12);
+}
+
 /* Review card with customer photo */
 .review-card-content {
     display: grid;
@@ -1065,13 +1079,12 @@ padding: 1.25rem;
 
 .review-card-photo {
     display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 180px;
+    width: auto;
+    max-width: 100%;
+    height: auto;
     max-height: 320px;
-    object-fit: cover;
-    border-radius: 10px;
-    border: 1px solid rgba(198, 168, 120, 0.25);
+    object-fit: contain;
+    border-radius: 8px;
     cursor: pointer;
     transition: transform 0.25s ease;
 }
