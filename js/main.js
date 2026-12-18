@@ -410,7 +410,7 @@ document.addEventListener("DOMContentLoaded", () => {
         confirmation.hidden = true;
 
         try {
-            const formData = new FormData(reviewForm);
+            const formData = new FormData(inquiryForm);
 
             const response = await fetch(inquiryForm.action, {
                 method: "POST",
