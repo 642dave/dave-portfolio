@@ -187,7 +187,7 @@ if (reviewNavLink) {
     const submitButton = reviewForm.querySelector("button[type='submit']");
 
         // Optimize review photos before submission
-    const optimizeReviewImage = async (file) => {
+        const optimizeReviewImage = async (file) => {
         const imageBitmap = await createImageBitmap(file);
 
         const maxDimension = 1600;
@@ -202,9 +202,15 @@ if (reviewNavLink) {
 
         const context = canvas.getContext("2d");
 
-        // Use a white background to preserve transparent images
+        if (!context) {
+            imageBitmap.close();
+            throw new Error("Nepodařilo se připravit fotografii.");
+        }
+
         context.fillStyle = "#ffffff";
         context.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Use a white background to preserve transparent images
 
         context.drawImage(
             imageBitmap,
@@ -374,6 +380,89 @@ document.addEventListener("DOMContentLoaded", () => {
    
     const submitButton = inquiryForm.querySelector("button[type='submit']");
 
+        // Optimize reference photos for commission inquiries
+    const optimizeReferenceImage = async (file) => {
+        const maxSize = 4 * 1024 * 1024;
+        const targetSize = 3.8 * 1024 * 1024;
+
+        // Keep images under 4 MB unchanged
+        if (file.size <= maxSize) {
+            return file;
+        }
+
+        const imageBitmap = await createImageBitmap(file);
+
+        const maxDimension = 2400;
+        let scale = Math.min(
+            1,
+            maxDimension / Math.max(imageBitmap.width, imageBitmap.height)
+        );
+
+        const canvas = document.createElement("canvas");
+        const context = canvas.getContext("2d");
+
+        if (!context) {
+            imageBitmap.close();
+            throw new Error("Nepodařilo se připravit fotografii.");
+        }
+
+        context.fillStyle = "#ffffff";
+
+        const createJpeg = (quality) => new Promise((resolve) => {
+            canvas.toBlob(resolve, "image/jpeg", quality);
+        });
+
+        let blob = null;
+
+        while (true) {
+            canvas.width = Math.round(imageBitmap.width * scale);
+            canvas.height = Math.round(imageBitmap.height * scale);
+
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(
+                imageBitmap,
+                0,
+                0,
+                canvas.width,
+                canvas.height
+            );
+
+            for (let quality = 0.92; quality >= 0.70; quality -= 0.04) {
+                blob = await createJpeg(quality);
+
+                if (!blob) {
+                    imageBitmap.close();
+                    throw new Error("Fotografii se nepodařilo optimalizovat.");
+                }
+
+                if (blob.size <= targetSize) {
+                    break;
+                }
+            }
+
+            if (blob && blob.size <= targetSize) {
+                break;
+            }
+
+            if (scale <= 0.6) {
+                imageBitmap.close();
+                throw new Error("Fotografii se nepodařilo zmenšit pod 4 MB.");
+            }
+
+            scale *= 0.9;
+        }
+
+        imageBitmap.close();
+
+        const fileName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+
+        return new File([blob], fileName, {
+            type: "image/jpeg",
+            lastModified: Date.now()
+        });
+    };
+
     const confirmation = document.createElement("div");
     confirmation.className = "inquiry-form-confirmation";
     confirmation.setAttribute("role", "status");
@@ -385,24 +474,6 @@ document.addEventListener("DOMContentLoaded", () => {
     inquiryForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        if (!inquiryForm.reportValidity()) return;
-
-        const referenceImage = inquiryForm.querySelector("#reference-image");
-
-        if (referenceImage && referenceImage.files.length > 0) {
-            const file = referenceImage.files[0];
-            const maxSize = 4 * 1024 * 1024;
-
-            if (file.size > maxSize) {
-                confirmation.className = "inquiry-form-confirmation error";
-                confirmation.textContent =
-                    "Fotografie je příliš velká. Vyber prosím obrázek do 4 MB.";
-                confirmation.hidden = false;
-                referenceImage.focus();
-                return;
-            }
-        }
-
         const originalButtonText = submitButton.textContent;
 
         submitButton.disabled = true;
@@ -411,6 +482,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             const formData = new FormData(inquiryForm);
+
+                        const referenceImage = inquiryForm.querySelector("#reference-image");
+
+            if (referenceImage && referenceImage.files.length > 0) {
+                const originalFile = referenceImage.files[0];
+                const optimizedFile = await optimizeReferenceImage(originalFile);
+                const maxSize = 4 * 1024 * 1024;
+
+                if (optimizedFile.size > maxSize) {
+                    confirmation.className = "inquiry-form-confirmation error";
+                    confirmation.textContent =
+                        "Fotografii se nepodařilo zmenšit na požadovanou velikost. Zkus prosím jiný obrázek.";
+                    confirmation.hidden = false;
+                    referenceImage.focus();
+                    return;
+                }
+
+                formData.set(
+                    "reference_image",
+                    optimizedFile,
+                    optimizedFile.name
+                );
+            }
 
             const response = await fetch(inquiryForm.action, {
                 method: "POST",
