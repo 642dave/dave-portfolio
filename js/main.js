@@ -186,22 +186,61 @@ if (reviewNavLink) {
 
     const submitButton = reviewForm.querySelector("button[type='submit']");
 
+        // Optimize review photos before submission
+    const optimizeReviewImage = async (file) => {
+        const imageBitmap = await createImageBitmap(file);
+
+        const maxDimension = 1600;
+        const scale = Math.min(
+            1,
+            maxDimension / Math.max(imageBitmap.width, imageBitmap.height)
+        );
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(imageBitmap.width * scale);
+        canvas.height = Math.round(imageBitmap.height * scale);
+
+        const context = canvas.getContext("2d");
+
+        // Use a white background to preserve transparent images
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+
+        context.drawImage(
+            imageBitmap,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
+
+        imageBitmap.close();
+
+        const blob = await new Promise((resolve) => {
+            canvas.toBlob(resolve, "image/jpeg", 0.82);
+        });
+
+        if (!blob) {
+            throw new Error("Fotografii se nepodařilo optimalizovat.");
+        }
+
+        // Keep the original file if optimization would increase its size
+        if (blob.size >= file.size) {
+            return file;
+        }
+
+        const fileName = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+
+        return new File([blob], fileName, {
+            type: "image/jpeg",
+            lastModified: Date.now()
+        });
+    };
+
     reviewForm.addEventListener("submit", async (event) => {
         event.preventDefault();
 
         if (!reviewForm.reportValidity()) return;
-            const reviewImage = reviewForm.querySelector("#review-image");
-
-            if (reviewImage && reviewImage.files.length > 0) {
-                const file = reviewImage.files[0];
-                const maxSize = 4 * 1024 * 1024;
-
-                if (file.size > maxSize) {
-                    alert("Fotografie je příliš velká. Vyber prosím obrázek do 4 MB.");
-                    reviewImage.focus();
-                    return;
-                }
-            }
 
         const originalButtonText = submitButton.textContent;
         submitButton.disabled = true;
@@ -209,6 +248,26 @@ if (reviewNavLink) {
 
         try {
             const formData = new FormData(reviewForm);
+
+            // Optimize the review photo before uploading
+            if (reviewImage && reviewImage.files.length > 0) {
+                const originalFile = reviewImage.files[0];
+                const optimizedFile = await optimizeReviewImage(originalFile);
+                const maxSize = 4 * 1024 * 1024;
+
+                if (optimizedFile.size > maxSize) {
+                    alert("Fotografie je i po optimalizaci příliš velká. Zkus prosím jiný obrázek.");
+                    reviewImage.focus();
+                    return;
+                }
+
+                formData.set(
+                    "review_image",
+                    optimizedFile,
+                    optimizedFile.name
+                );
+            }
+            
             formData.set("_ts", String(pageRenderedAt));
 
             const response = await fetch(reviewForm.action, {
